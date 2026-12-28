@@ -614,10 +614,32 @@ export class NativeView {
     this.rfb = null;
   }
 
+  showLoadError() {
+    this.pad.hidden = true;
+    const box = document.createElement('div');
+    box.className = 'native-error';
+    const msg = document.createElement('p');
+    msg.textContent = t('native.err.load');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = t('native.reload');
+    btn.addEventListener('click', () => location.reload());
+    box.append(msg, btn);
+    this.screen.replaceChildren(box);
+  }
+
   async connect() {
-    RFB ??= (await import('/vendor/novnc/core/rfb.js')).default;
-    Keyboard ??= (await import('/vendor/novnc/core/input/keyboard.js')).default;
+    try {
+      RFB ??= (await import('/vendor/novnc/core/rfb.js')).default;
+      Keyboard ??= (await import('/vendor/novnc/core/input/keyboard.js')).default;
+    } catch (err) {
+      console.error('native: failed to load noVNC', err);
+      this.onStatus?.(t('native.err.load'));
+      this.showLoadError();
+      return;
+    }
     if (!this.wanted || this.rfb) return;
+    this.applyMode();
     if (!this.keyboard) {
       this.keyboard = new Keyboard(this.input);
       this.keyboard.onkeyevent = (sym, code, down) => {

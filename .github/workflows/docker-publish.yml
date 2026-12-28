@@ -58,6 +58,7 @@ jobs:
           file: Containerfile
           push: true
           provenance: false
+          outputs: type=registry,compression=zstd,compression-level=15,force-compression=true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
