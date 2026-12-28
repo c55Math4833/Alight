@@ -1,0 +1,859 @@
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #e9ecf1;
+  --text: #1b1f27;
+  --muted: #646b78;
+  --accent: #2f6fde;
+  --accent-text: #ffffff;
+  --border: #d5dae2;
+  --danger: #c43c3c;
+  --ok: #2e9b5b;
+  --warn: #c98a12;
+  --toolbar-h: 48px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b;
+    --surface: #1b1f27;
+    --surface-2: #262b35;
+    --text: #e6e8ec;
+    --muted: #9aa1ad;
+    --accent: #5b8ff0;
+    --border: #323846;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12151b;
+  --surface: #1b1f27;
+  --surface-2: #262b35;
+  --text: #e6e8ec;
+  --muted: #9aa1ad;
+  --accent: #5b8ff0;
+  --border: #323846;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.4; cursor: default; }
+
+/* --- toolbar --- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--toolbar-h);
+  padding: 0 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.icon-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+
+.icon-btn:hover:not(:disabled) { background: var(--surface-2); }
+
+.address {
+  flex: 1;
+  min-width: 0;
+}
+
+.address input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.address input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+
+.mode-switch {
+  flex: none;
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.mode-switch button {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.mode-switch button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Narrow phones: keep the address bar usable. */
+@media (max-width: 480px) {
+  #forward { display: none; }
+  .mode-switch button { padding: 0 8px; }
+}
+
+/* --- tabs --- */
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 180px;
+  min-width: 90px;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tab-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tab-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.new-tab {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+
+/* --- viewport --- */
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.placeholder[hidden] { display: none; }
+
+/* --- status bar --- */
+
+.statusbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 10px calc(2px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.conn::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.conn[data-state="open"]::before { background: var(--ok); }
+.conn[data-state="closed"]::before { background: var(--danger); }
+
+/* --- menu --- */
+
+.menu-dialog {
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.menu-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+
+.menu-dialog form {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-dialog button {
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.menu-dialog button:hover { background: var(--surface-2); }
+
+/* --- bookmarks, downloads, uploads --- */
+
+.list-dialog { width: min(480px, calc(100vw - 32px)); }
+.menu-dialog h2 { margin: 4px 8px 8px; font-size: 16px; }
+.menu-dialog .empty { margin: 4px 8px 8px; color: var(--muted); font-size: 13px; }
+.menu-dialog .empty[hidden] { display: none; }
+
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.item-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.item-list .item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+}
+
+.item-title,
+.item-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-sub { color: var(--muted); font-size: 12px; }
+.menu-dialog .item-list .icon-btn { flex: none; text-align: center; }
+
+.file-pick {
+  margin: 4px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+
+.file-pick.busy { opacity: 0.5; pointer-events: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+#bookmark.active { color: var(--accent); }
+
+/* --- login --- */
+
+.login-page {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 28px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.login-card img { align-self: center; border-radius: 16px; }
+.login-card h1 { margin: 0 0 8px; text-align: center; font-size: 22px; }
+.login-card label { color: var(--muted); font-size: 13px; }
+
+.login-card input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.login-card button {
+  height: 42px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.login-error { margin: 0; color: var(--danger); font-size: 13px; }
+
+/* --- stream view --- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stream-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: #fff;
+  image-rendering: auto;
+}
+
+.trackpad-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Arrow pointer whose tip sits exactly on the cursor position. */
+.trackpad-cursor::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Cpath d='M1 1v22l5.5-5 4 9 3.5-1.6-4-8.8H17z' fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+}
+
+.trackpad-cursor[hidden] { display: none; }
+
+.placeholder { z-index: 1; background: var(--bg); }
+
+.float-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.float-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(31 42 68 / 0.75);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+
+.float-btn.active { background: var(--accent); }
+
+/* Full screen (fullscreen.js): only the page is left. */
+html.full .toolbar,
+html.full .tabs,
+html.full .statusbar { display: none; }
+html.full body { padding: 0; }
+.float-btn[hidden] { display: none; }
+
+/* --- keyboard --- */
+
+/* Desktop mode and collapsed mobile mode: keep the textarea focusable and on screen,
+   but invisible so calling focus() always works. */
+.kbd-bar {
+  display: contents;
+}
+
+.kbd-input {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+}
+
+.kbd-send {
+  display: none;
+}
+
+/* Mobile compose bar: visible native input so Android/iOS IMEs compose cleanly without interference. */
+.kbd-bar.mobile.open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.kbd-bar.mobile.open .kbd-input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--text);
+  opacity: 1;
+  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+  overflow-y: auto;
+}
+
+.kbd-bar.mobile.open .kbd-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+
+.kbd-bar.mobile.open .kbd-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.keys {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  overflow-x: auto;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.keys[hidden] { display: none; }
+
+.keys button {
+  flex: none;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 14px;
+  touch-action: manipulation;
+}
+
+.keys button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* --- misc --- */
+
+.tab.loading .tab-title::before {
+  content: "● ";
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab.loading .tab-title::before { animation: none; }
+}
+
+.status {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status.error { color: var(--danger); }
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.setting.slider {
+  justify-content: space-between;
+}
+
+.setting.slider input { width: 140px; }
+
+.setting-group {
+  margin: 4px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.setting-group legend {
+  padding: 0 6px;
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.setting-group[hidden] { display: none; }
+
+/* --- mirror view --- */
+
+.mirror-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.mirror-root[hidden] { display: none; }
+
+.mirror-root .replayer-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.mirror-root iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+}
+
+/* rrweb's replayed pointer: the user has their own. */
+.mirror-root .replayer-mouse,
+.mirror-root .replayer-mouse-tail { display: none !important; }
+
+.mirror-trackpad {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+}
+
+.mirror-trackpad[hidden] { display: none; }
+
+/* Ruffle players over the replay's Flash elements (mirror mode), below the trackpad. */
+/* Same level as the trackpad layer but later in the document, so a game gets direct touch
+   while the rest of the page is still driven by the trackpad. */
+.flash-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flash-layer[hidden] { display: none; }
+
+.flash-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+}
+
+.flash-player[hidden] { display: none; }
+
+.stage[hidden] { display: none; }
+
+/* --- native Flash --- */
+
+.native-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--toolbar-h);
+  padding: 0 6px 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.native {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  padding-top: env(safe-area-inset-top);
+}
+
+.native[hidden] { display: none; }
+
+/* Native full screen: the bar goes, a few floating buttons stay. */
+.native.native-full { padding-top: 0; }
+.native.native-full .native-bar { display: none; }
+
+.native-float {
+  display: none;
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  z-index: 2;
+  gap: 8px;
+  opacity: 0.6;
+}
+
+.native-float:hover,
+.native-float:focus-within { opacity: 1; }
+.native.native-full .native-float { display: flex; }
+
+.native-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.native-actions button { white-space: nowrap; }
+
+.native-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.native-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Trackpad mode: catches every touch above noVNC's canvas. */
+.native-pad {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.native-pad[hidden] { display: none; }
+
+/* Invisible but focusable: in desktop mode and collapsed mobile mode, keep the input
+   on screen so calling focus() always works. */
+.native-kbd-bar {
+  display: contents;
+}
+
+.native-input {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.native-kbd-bs,
+.native-kbd-send {
+  display: none;
+}
+
+/* Mobile compose bar inside Native Flash: visible native input so Android/iOS IMEs compose
+   cleanly without fighting the hidden input buffer. */
+.native-kbd-bar.mobile.open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.native-kbd-bar.mobile.open .native-input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--text);
+  opacity: 1;
+  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+}
+
+.native-kbd-bar.mobile.open .native-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+
+.native-kbd-bar.mobile.open .native-kbd-bs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 16px;
+  touch-action: manipulation;
+}
+
+.native-kbd-bar.mobile.open .native-kbd-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.flash-native-btn {
+  position: absolute;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  pointer-events: auto;
+}
+
+.setting.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.setting.stacked textarea {
+  font: 14px/1.4 ui-monospace, monospace;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  resize: vertical;
+}
+
+/* Remove-image button over a mirrored image's top-right corner. */
+.mirror-img-x {
+  position: absolute;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mirror-img-x[hidden] { display: none; }

@@ -1,0 +1,8 @@
+node_modules/
+data/
+*.log
+# Generated at image build time from icon.svg
+public/icons/*.png
+e2e-out/
+.env.deploy
+.env

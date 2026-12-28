@@ -1,0 +1,26 @@
+{
+  "name": "alight",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Self-hosted remote browser with cleaned page mirroring, screen streaming and Flash support",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "hash-password": "node scripts/hash-password.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-playwright": "2.18.2",
+    "@ruffle-rs/ruffle": "^0.7.0-nightly.2026.9.25",
+    "playwright": "1.63.0",
+    "rrweb": "2.1.6",
+    "sharp": "0.35.5",
+    "ws": "8.23.0"
+  }
+}

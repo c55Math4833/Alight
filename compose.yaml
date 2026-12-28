@@ -1,0 +1,37 @@
+# Works with `docker compose` and `podman compose` (x86_64 only: the bundled Firefox 84 and
+# Flash Player are x86_64 builds).
+#   cp .env.example .env     # optionally set ALIGHT_PASSWORD (else see `logs` for the password)
+#   docker compose up -d     # builds the image on first run, then serves on 127.0.0.1:8848
+services:
+  alight:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: ${ALIGHT_IMAGE:-alight:latest}
+    container_name: ${ALIGHT_CONTAINER:-alight}
+    init: true
+    restart: unless-stopped
+    # Chromium needs more shared memory than the 64 MB default.
+    shm_size: 1gb
+    ports:
+      # Loopback only. Put `tailscale serve`, a reverse proxy or a firewall rule in front of
+      # it to reach it from other devices; set ALIGHT_BIND=0.0.0.0 to publish it directly.
+      - "${ALIGHT_BIND:-127.0.0.1}:${ALIGHT_PORT:-8848}:8848"
+    environment:
+      # Empty: a random password is generated each start and printed in the container log.
+      ALIGHT_PASSWORD: ${ALIGHT_PASSWORD:-}
+      ALIGHT_PASSWORD_HASH: ${ALIGHT_PASSWORD_HASH:-}
+      # 1 when a reverse proxy in front sets X-Forwarded-For (tailscale serve does).
+      ALIGHT_TRUST_PROXY: ${ALIGHT_TRUST_PROXY:-0}
+    volumes:
+      - alight-data:/data
+    # Also in the Containerfile, but an image built by `podman build` without `--format docker`
+    # drops that one.
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:'+(process.env.ALIGHT_PORT||8848)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+
+volumes:
+  alight-data:
