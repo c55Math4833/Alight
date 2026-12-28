@@ -48,6 +48,7 @@ const MIME = {
 const PUBLIC_PATHS = new Set([
   '/login.html',
   '/login.js',
+  '/lib/i18n.js',
   '/app.css',
   '/manifest.webmanifest',
   '/icons/icon.svg',

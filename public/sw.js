@@ -17,6 +17,7 @@ const SHELL = [
   '/lib/address.js',
   '/lib/frame.js',
   '/lib/gestures.js',
+  '/lib/i18n.js',
   '/lib/zoom.js',
   '/library.js',
   '/manifest.webmanifest',

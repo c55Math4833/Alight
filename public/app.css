@@ -473,8 +473,11 @@ html.full body { padding: 0; }
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
+  margin-bottom: var(--kbd-inset, 0px);
   background: var(--surface);
   border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 4;
 }
 
 .kbd-bar.mobile.open .kbd-input {
@@ -577,6 +580,22 @@ html.full body { padding: 0; }
 }
 
 .setting.slider input { width: 140px; }
+
+.lang-select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.login-lang {
+  align-self: center;
+  margin-top: 8px;
+  font-size: 13px;
+}
 
 .setting-group {
   margin: 4px 0;
@@ -756,8 +775,11 @@ html.full body { padding: 0; }
   align-items: center;
   gap: 6px;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  margin-bottom: var(--kbd-inset, 0px);
   background: var(--surface);
   border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 4;
 }
 
 .native-kbd-bar.mobile.open .native-input {

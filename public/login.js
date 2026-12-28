@@ -1,5 +1,20 @@
+import { applyI18n, getLangSetting, setLangSetting, t } from './lib/i18n.js';
+
 const form = document.getElementById('login');
 const error = document.getElementById('error');
+const langSelect = document.getElementById('login-lang');
+
+function renderLang() {
+  applyI18n();
+  document.title = t('login.title');
+  if (langSelect) langSelect.value = getLangSetting();
+}
+
+renderLang();
+langSelect?.addEventListener('change', () => {
+  setLangSetting(langSelect.value);
+  renderLang();
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -18,12 +33,12 @@ form.addEventListener('submit', async (event) => {
     }
     const body = await res.json().catch(() => ({}));
     error.textContent = res.status === 429
-      ? `嘗試次數過多，請 ${Math.ceil((body.retryAfter ?? 60) / 60)} 分鐘後再試`
-      : '密碼錯誤';
+      ? t('login.err.rate', { min: Math.ceil((body.retryAfter ?? 60) / 60) })
+      : t('login.err.invalid');
     error.hidden = false;
     form.password.select();
   } catch {
-    error.textContent = '無法連線到伺服器';
+    error.textContent = t('login.err.network');
     error.hidden = false;
   } finally {
     button.disabled = false;

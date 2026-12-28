@@ -5,6 +5,7 @@ import { Keyboard } from './keyboard.js';
 import { NativeView } from './native.js';
 import { toUrl } from './lib/address.js';
 import { parseFrame } from './lib/frame.js';
+import { applyI18n, getLangSetting, setLangSetting, t } from './lib/i18n.js';
 import { MirrorView } from './mirror.js';
 import { StreamView } from './stream.js';
 
@@ -75,11 +76,11 @@ function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   socket = new WebSocket(`${proto}//${location.host}/ws`);
   socket.binaryType = 'arraybuffer';
-  setConn('connecting', '連線中…');
+  setConn('connecting', t('conn.connecting'));
 
   socket.addEventListener('open', () => {
     retryDelay = 1000;
-    setConn('open', '已連線');
+    setConn('open', t('conn.open'));
     send({ type: 'mode', mode: settings.mode });
     sendViewport(true);
   });
@@ -96,7 +97,7 @@ function connect() {
   });
 
   socket.addEventListener('close', async () => {
-    setConn('closed', '連線中斷，重試中…');
+    setConn('closed', t('conn.closed'));
     const res = await fetch('/api/session').catch(() => null);
     if (res?.status === 401) return location.replace('/login.html');
     setTimeout(connect, retryDelay);
@@ -116,7 +117,7 @@ const handlers = {
   },
 
   pong(msg) {
-    setConn('open', `已連線 · ${Math.round(performance.now() - msg.t)} ms`);
+    setConn('open', t('conn.open.ms', { ms: Math.round(performance.now() - msg.t) }));
   },
 
   bookmarks(msg) {
@@ -216,8 +217,8 @@ const handlers = {
   'native.untrusted'(msg) {
     if (msg.tab !== state.active) return;
     const target = msg.site || msg.host;
-    showStatus(`已攔截未信任的原生 Flash 網站：${msg.host}`, true);
-    if (target && confirm(`偵測到 Flash，但「${msg.host}」不在原生 Flash 信任清單中。\n要將「${target}」加入信任清單並用原生 Flash 開啟嗎？`)) {
+    showStatus(t('native.blocked', { host: msg.host }), true);
+    if (target && confirm(t('native.confirm.trustAuto', { host: msg.host, target }))) {
       send({ type: 'native.trust.add', site: target });
       nativeView.open(msg.url);
     }
@@ -227,7 +228,7 @@ const handlers = {
     if (document.activeElement !== $('native-sites')) $('native-sites').value = (msg.sites ?? []).join('\n');
     if (document.activeElement !== $('native-trusted')) $('native-trusted').value = (msg.trusted ?? []).join('\n');
     $('native-open').hidden = !msg.available;
-    $('native-open').textContent = msg.running ? '回到原生 Flash' : '用原生 Flash 開啟';
+    $('native-open').textContent = msg.running ? t('menu.native.return') : t('menu.native.open');
     nativeView.update(msg);
   },
 
@@ -333,7 +334,7 @@ function tabEl(id) {
   el = document.createElement('div');
   el.className = 'tab';
   el.dataset.id = id;
-  el.innerHTML = '<span class="tab-title"></span><button class="tab-close" aria-label="關閉分頁">×</button>';
+  el.innerHTML = `<span class="tab-title"></span><button class="tab-close" aria-label="${t('nav.tab.close')}">×</button>`;
   el.addEventListener('click', () => selectTab(id));
   el.querySelector('.tab-close').addEventListener('click', (event) => {
     event.stopPropagation();
@@ -357,9 +358,11 @@ function render() {
     const el = tabEl(tab.id);
     el.classList.toggle('active', tab.id === state.active);
     el.classList.toggle('loading', !!tab.loading);
-    const title = tab.title || hostOf(tab.url) || '新分頁';
+    const title = tab.title || hostOf(tab.url) || t('nav.tab.new');
     const span = el.querySelector('.tab-title');
     if (span.textContent !== title) span.textContent = title;
+    const closeBtn = el.querySelector('.tab-close');
+    if (closeBtn) closeBtn.setAttribute('aria-label', t('nav.tab.close'));
     if (el.title !== tab.url) el.title = tab.url;
     // Only move what is out of place, so a tab being tapped stays in the document.
     const want = prev ? prev.nextElementSibling : nav.firstElementChild;
@@ -374,7 +377,8 @@ function render() {
   $('back').disabled = !tab?.canGoBack;
   $('forward').disabled = !tab?.canGoForward;
   $('reload').textContent = tab?.loading ? '✕' : '⟳';
-  $('reload').title = tab?.loading ? '停止' : '重新整理';
+  $('reload').title = tab?.loading ? t('nav.stop') : t('nav.reload');
+  $('reload').setAttribute('aria-label', $('reload').title);
   if (!state.editingAddress) $('address').value = blank ? '' : tab.url;
   document.title = tab?.title ? `${tab.title} - Alight` : 'Alight';
   library.updateStar();
@@ -523,7 +527,7 @@ inputToggle.hidden = !isTouch;
 function renderInputToggle() {
   const trackpad = settings.mode === 'mirror' ? settings.mirrorTrackpad : settings.inputMode === 'trackpad';
   inputToggle.textContent = trackpad ? '🖱' : '👆';
-  inputToggle.title = trackpad ? '觸控板模式（點一下切換成直接觸控）' : '直接觸控（點一下切換成觸控板）';
+  inputToggle.title = trackpad ? t('float.trackpad.on') : t('float.trackpad.off');
   inputToggle.classList.toggle('active', trackpad);
 }
 // Without this, pressing the button blurs the soft keyboard, the key row collapses and
@@ -550,6 +554,7 @@ $('kbd-toggle').addEventListener('touchend', (e) => e.preventDefault());
 // --- menu and settings -----------------------------------------------------
 
 $('menu').addEventListener('click', () => {
+  $('set-lang').value = getLangSetting();
   $('set-desktop').checked = settings.desktopSite;
   $('set-datasaver').checked = settings.dataSaver;
   $('set-blockimages').checked = settings.blockImages;
@@ -560,6 +565,23 @@ $('menu').addEventListener('click', () => {
     input.checked = input.value === settings.keyboardMode;
   }
   $('menu-dialog').showModal();
+});
+
+function refreshI18n() {
+  applyI18n();
+  render();
+  renderInputToggle();
+  library.renderBookmarks();
+  if (library.downloads) library.renderDownloads();
+  library.updateStar();
+  $('native-open').textContent = nativeView.state.running ? t('menu.native.return') : t('menu.native.open');
+  nativeView.applyMode();
+  nativeView.update(nativeView.state);
+}
+
+$('set-lang').addEventListener('change', (e) => {
+  setLangSetting(e.target.value);
+  refreshI18n();
 });
 
 for (const input of document.querySelectorAll('input[name="kbd-mode"]')) {
@@ -632,7 +654,7 @@ $('native-sites').addEventListener('change', (e) => {
   send({ type: 'native.sites', sites: e.target.value.split(/[\s,]+/).filter(Boolean) });
 });
 $('native-forget').addEventListener('click', () => {
-  if (confirm('刪除原生 Flash 為這些網站保留的登入、快取與存檔？')) send({ type: 'native.forget' });
+  if (confirm(t('menu.nativeForget.confirm'))) send({ type: 'native.forget' });
 });
 
 const library = new Library({
@@ -645,7 +667,8 @@ const library = new Library({
 const fullScreen = new FullScreen(document.documentElement, {
   onChange: (on) => {
     $('fullscreen-exit').hidden = !on;
-    $('fullscreen').title = on ? '離開全螢幕' : '全螢幕';
+    $('fullscreen').title = on ? t('nav.fullscreen.exit') : t('nav.fullscreen');
+    $('fullscreen').setAttribute('aria-label', $('fullscreen').title);
   },
 });
 $('fullscreen').addEventListener('click', () => fullScreen.toggle());
@@ -659,6 +682,23 @@ const nativeView = new NativeView({
   onStatus: (text) => showStatus(text),
 });
 window.addEventListener('resize', () => nativeView.placeCursor());
+
+// In fullscreen mode (and on iOS Safari), the soft keyboard overlays the bottom of the
+// layout viewport instead of shrinking it. Track visualViewport so mobile compose bars
+// always sit directly above the keyboard without double-offsetting when resizes-content works.
+function syncVisualViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const layoutH = Math.max(window.innerHeight, document.documentElement.clientHeight);
+  const occluded = Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
+  document.documentElement.style.setProperty('--kbd-inset', `${occluded}px`);
+  nativeView.relayout();
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncVisualViewport);
+  window.visualViewport.addEventListener('scroll', syncVisualViewport);
+  syncVisualViewport();
+}
 
 function nativeHostOf(url) {
   try {
@@ -677,14 +717,14 @@ function isTrustedNativeUrl(url) {
 // Starts a native Flash session for the current page, or returns to the running one.
 function openNative(url = currentTab()?.url) {
   if (nativeView.state.running && !url) return nativeView.open();
-  if (!url) return showStatus('沒有可開啟的頁面', true);
+  if (!url) return showStatus(t('native.err.noPage'), true);
   if (nativeView.state.running && nativeView.state.url !== url) {
-    if (!confirm('原生 Flash 已在執行，要改開這個頁面嗎？（目前的會結束）')) return nativeView.open();
+    if (!confirm(t('native.confirm.replace'))) return nativeView.open();
   }
   if (!isTrustedNativeUrl(url)) {
     const host = nativeHostOf(url);
-    if (!host) return showStatus('網址格式不正確', true);
-    if (!confirm(`「${host}」不在原生 Flash 信任清單中。\n原生 Flash 僅應對信任的網站開啟，要將「${host}」加入信任清單並開啟嗎？`)) return;
+    if (!host) return showStatus(t('native.err.badUrl'), true);
+    if (!confirm(t('native.confirm.trustManual', { host }))) return;
     send({ type: 'native.trust.add', site: host });
   }
   nativeView.open(url);
@@ -721,6 +761,7 @@ if ('serviceWorker' in navigator) {
   }).catch((err) => console.warn('service worker', err));
 }
 
+applyI18n();
 applyMode();
 render();
 connect();

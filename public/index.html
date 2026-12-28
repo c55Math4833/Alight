@@ -13,34 +13,34 @@
 </head>
 <body>
   <header class="toolbar">
-    <button id="back" class="icon-btn" title="上一頁" aria-label="上一頁" disabled>◀</button>
-    <button id="forward" class="icon-btn" title="下一頁" aria-label="下一頁" disabled>▶</button>
-    <button id="reload" class="icon-btn" title="重新整理" aria-label="重新整理">⟳</button>
+    <button id="back" class="icon-btn" data-i18n-both="nav.back" title="上一頁" aria-label="上一頁" disabled>◀</button>
+    <button id="forward" class="icon-btn" data-i18n-both="nav.forward" title="下一頁" aria-label="下一頁" disabled>▶</button>
+    <button id="reload" class="icon-btn" data-i18n-both="nav.reload" title="重新整理" aria-label="重新整理">⟳</button>
     <form id="address-form" class="address">
       <input id="address" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off"
-             spellcheck="false" placeholder="輸入網址或搜尋">
+             spellcheck="false" data-i18n-placeholder="nav.address.placeholder" placeholder="輸入網址或搜尋">
     </form>
-    <div class="mode-switch" role="radiogroup" aria-label="觀看模式">
-      <button id="mode-mirror" role="radio" aria-checked="true">鏡像</button>
-      <button id="mode-stream" role="radio" aria-checked="false">串流</button>
+    <div class="mode-switch" role="radiogroup" data-i18n-aria="nav.mode.aria" aria-label="觀看模式">
+      <button id="mode-mirror" role="radio" aria-checked="true" data-i18n="nav.mode.mirror">鏡像</button>
+      <button id="mode-stream" role="radio" aria-checked="false" data-i18n="nav.mode.stream">串流</button>
     </div>
-    <button id="bookmark" class="icon-btn" title="加入書籤" aria-label="加入書籤" disabled>☆</button>
-    <button id="fullscreen" class="icon-btn" title="全螢幕" aria-label="全螢幕">⛶</button>
-    <button id="menu" class="icon-btn" title="選單" aria-label="選單">⋮</button>
+    <button id="bookmark" class="icon-btn" data-i18n-both="nav.bookmark.add" title="加入書籤" aria-label="加入書籤" disabled>☆</button>
+    <button id="fullscreen" class="icon-btn" data-i18n-both="nav.fullscreen" title="全螢幕" aria-label="全螢幕">⛶</button>
+    <button id="menu" class="icon-btn" data-i18n-both="nav.menu" title="選單" aria-label="選單">⋮</button>
   </header>
 
-  <nav id="tabs" class="tabs" aria-label="分頁">
-    <button id="new-tab" class="icon-btn new-tab" title="新分頁" aria-label="新分頁">＋</button>
+  <nav id="tabs" class="tabs" data-i18n-aria="nav.tabs.aria" aria-label="分頁">
+    <button id="new-tab" class="icon-btn new-tab" data-i18n-both="nav.tab.new" title="新分頁" aria-label="新分頁">＋</button>
   </nav>
 
   <main id="viewport" class="viewport">
     <div id="placeholder" class="placeholder">
       <img src="/icons/icon.svg" alt="" width="96" height="96">
-      <p>在上方輸入網址開始瀏覽</p>
+      <p data-i18n="placeholder.start">在上方輸入網址開始瀏覽</p>
     </div>
     <div class="float-controls">
-      <button id="fullscreen-exit" class="float-btn" title="離開全螢幕" aria-label="離開全螢幕" hidden>⤡</button>
-      <button id="kbd-toggle" class="float-btn" title="鍵盤" aria-label="鍵盤" hidden>⌨</button>
+      <button id="fullscreen-exit" class="float-btn" data-i18n-both="nav.fullscreen.exit" title="離開全螢幕" aria-label="離開全螢幕" hidden>⤡</button>
+      <button id="kbd-toggle" class="float-btn" data-i18n-both="float.kbd" title="鍵盤" aria-label="鍵盤" hidden>⌨</button>
       <button id="input-mode" class="float-btn" hidden></button>
     </div>
   </main>
@@ -48,149 +48,165 @@
   <div id="keys" class="keys" hidden></div>
   <div id="kbd-bar" class="kbd-bar">
     <textarea id="kbd-input" class="kbd-input" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off"
-              spellcheck="false" enterkeyhint="send" placeholder="輸入文字，按送出傳到網頁…" aria-label="輸入到網頁"></textarea>
-    <button id="kbd-send" class="kbd-send" type="button">送出</button>
+              spellcheck="false" enterkeyhint="send" data-i18n-placeholder="kbd.placeholder" data-i18n-aria="kbd.aria"
+              placeholder="輸入文字，按送出傳到網頁…" aria-label="輸入到網頁"></textarea>
+    <button id="kbd-send" class="kbd-send" type="button" data-i18n="kbd.send">送出</button>
   </div>
 
   <footer class="statusbar">
-    <span id="conn" class="conn" data-state="connecting">連線中…</span>
+    <span id="conn" class="conn" data-state="connecting" data-i18n="conn.connecting">連線中…</span>
     <span id="status" class="status"></span>
   </footer>
 
   <dialog id="menu-dialog" class="menu-dialog">
     <form method="dialog">
-      <button id="native-open" type="button" hidden>用原生 Flash 開啟</button>
-      <button id="open-bookmarks" type="button">書籤</button>
-      <button id="open-downloads" type="button">下載</button>
+      <button id="native-open" type="button" data-i18n="menu.native.open" hidden>用原生 Flash 開啟</button>
+      <button id="open-bookmarks" type="button" data-i18n="menu.bookmarks">書籤</button>
+      <button id="open-downloads" type="button" data-i18n="menu.downloads">下載</button>
+      <label class="setting slider">
+        <span data-i18n="menu.lang">語言</span>
+        <select id="set-lang" class="lang-select">
+          <option value="auto" data-i18n="menu.lang.auto">自動（跟隨瀏覽器）</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+        </select>
+      </label>
       <label class="setting">
         <input id="set-desktop" type="checkbox">
-        要求桌面版網站
+        <span data-i18n="menu.desktopSite">要求桌面版網站</span>
       </label>
       <label class="setting">
         <input id="set-httpsonly" type="checkbox">
-        僅限 HTTPS（所有裝置共用，http 一律改走 https，連不上就不開）
+        <span data-i18n="menu.httpsOnly">僅限 HTTPS（所有裝置共用，http 一律改走 https，連不上就不開）</span>
       </label>
       <fieldset class="setting-group">
-        <legend>省流量（鏡像模式）</legend>
+        <legend data-i18n="menu.datasaver.legend">省流量（鏡像模式）</legend>
         <label class="setting">
           <input id="set-datasaver" type="checkbox">
-          壓縮圖片，大圖點一下才載入
+          <span data-i18n="menu.datasaver">壓縮圖片，大圖點一下才載入</span>
         </label>
         <label class="setting">
           <input id="set-blockimages" type="checkbox">
-          不論大小，全部圖片都先屏蔽，點一下才載入
+          <span data-i18n="menu.blockImages">不論大小，全部圖片都先屏蔽，點一下才載入</span>
         </label>
-        <label class="setting stacked">一律載入圖片的網站（一行一個網域）
+        <label class="setting stacked">
+          <span data-i18n="menu.allowlist">一律載入圖片的網站（一行一個網域）</span>
           <textarea id="set-allowlist" rows="3" spellcheck="false" autocapitalize="off" placeholder="example.com"></textarea>
         </label>
       </fieldset>
       <fieldset id="flash-settings" class="setting-group">
-        <legend>Flash（所有裝置共用）</legend>
+        <legend data-i18n="menu.flash.legend">Flash（所有裝置共用）</legend>
         <label class="setting">
           <input type="radio" name="flash-mode" value="off">
-          不使用 Flash
+          <span data-i18n="menu.flash.off">不使用 Flash</span>
         </label>
         <label class="setting">
           <input type="radio" name="flash-mode" value="ruffle">
-          Ruffle（鏡像模式在這台裝置執行、有聲音；串流模式在伺服器執行）
+          <span data-i18n="menu.flash.ruffle">Ruffle（鏡像模式在這台裝置執行、有聲音；串流模式在伺服器執行）</span>
         </label>
         <label class="setting">
           <input type="radio" name="flash-mode" value="native">
-          原生 Flash（伺服器上的 Flash Player，有 Flash 的頁面自動開啟，無聲音）
+          <span data-i18n="menu.flash.native">原生 Flash（伺服器上的 Flash Player，有 Flash 的頁面自動開啟，無聲音）</span>
         </label>
         <label class="setting">
           <input id="socket-auto" type="checkbox">
-          自動允許 Flash 的所有連線（仍禁止連到區網、Tailscale 與寄信埠號）
+          <span data-i18n="menu.socketAuto">自動允許 Flash 的所有連線（仍禁止連到區網、Tailscale 與寄信埠號）</span>
         </label>
-        <label class="setting stacked">原生 Flash 信任的網站（只有清單內的網站能開啟原生 Flash，一行一個網域）
+        <label class="setting stacked">
+          <span data-i18n="menu.nativeTrusted">原生 Flash 信任的網站（只有清單內的網站能開啟原生 Flash，一行一個網域）</span>
           <textarea id="native-trusted" rows="3" spellcheck="false" autocapitalize="off" placeholder="61.com.tw"></textarea>
         </label>
-        <label class="setting stacked">原生 Flash 記住登入、快取與存檔的網站（一行一個網域，移除即刪除資料）
+        <label class="setting stacked">
+          <span data-i18n="menu.nativeSites">原生 Flash 記住登入、快取與存檔的網站（一行一個網域，移除即刪除資料）</span>
           <textarea id="native-sites" rows="3" spellcheck="false" autocapitalize="off" placeholder="61.com.tw"></textarea>
         </label>
-        <button id="native-forget" type="button">清除這些網站的資料</button>
+        <button id="native-forget" type="button" data-i18n="menu.nativeForget">清除這些網站的資料</button>
       </fieldset>
       <fieldset class="setting-group">
-        <legend>鍵盤模式（串流 / 原生 Flash）</legend>
+        <legend data-i18n="menu.kbd.legend">鍵盤模式（串流 / 原生 Flash）</legend>
         <label class="setting">
           <input type="radio" name="kbd-mode" value="auto">
-          自動（電腦用實體鍵盤、手機用輸入列）
+          <span data-i18n="menu.kbd.auto">自動（電腦用實體鍵盤、手機用輸入列）</span>
         </label>
         <label class="setting">
           <input type="radio" name="kbd-mode" value="desktop">
-          電腦版（直接傳送按鍵，不顯示鍵盤圖示）
+          <span data-i18n="menu.kbd.desktop">電腦版（直接傳送按鍵，不顯示鍵盤圖示）</span>
         </label>
         <label class="setting">
           <input type="radio" name="kbd-mode" value="mobile">
-          行動版（顯示輸入列，支援手機中文輸入法）
+          <span data-i18n="menu.kbd.mobile">行動版（顯示輸入列，支援手機中文輸入法）</span>
         </label>
       </fieldset>
       <fieldset id="trackpad-settings" class="setting-group">
-        <legend>觸控板</legend>
-        <label class="setting slider">速度
+        <legend data-i18n="menu.trackpad.legend">觸控板</legend>
+        <label class="setting slider">
+          <span data-i18n="menu.trackpad.speed">速度</span>
           <input id="set-speed" type="range" min="0.5" max="4" step="0.1">
         </label>
-        <label class="setting slider">加速度
+        <label class="setting slider">
+          <span data-i18n="menu.trackpad.accel">加速度</span>
           <input id="set-accel" type="range" min="0" max="3" step="0.1">
         </label>
       </fieldset>
-      <button id="logout" type="button">登出</button>
-      <button value="close">關閉</button>
+      <button id="logout" type="button" data-i18n="menu.logout">登出</button>
+      <button value="close" data-i18n="common.close">關閉</button>
     </form>
   </dialog>
 
   <dialog id="bookmarks-dialog" class="menu-dialog list-dialog">
     <form method="dialog">
-      <h2>書籤</h2>
+      <h2 data-i18n="bookmarks.title">書籤</h2>
       <ul id="bookmark-list" class="item-list"></ul>
-      <p id="bookmarks-empty" class="empty">還沒有書籤，按網址列旁的 ☆ 加入目前的網頁。</p>
-      <button value="close">關閉</button>
+      <p id="bookmarks-empty" class="empty" data-i18n="bookmarks.empty">還沒有書籤，按網址列旁的 ☆ 加入目前的網頁。</p>
+      <button value="close" data-i18n="common.close">關閉</button>
     </form>
   </dialog>
 
   <dialog id="downloads-dialog" class="menu-dialog list-dialog">
     <form method="dialog">
-      <h2>下載</h2>
+      <h2 data-i18n="downloads.title">下載</h2>
       <ul id="download-list" class="item-list"></ul>
-      <p id="downloads-empty" class="empty">沒有下載的檔案。檔案保留 7 天。</p>
-      <button value="close">關閉</button>
+      <p id="downloads-empty" class="empty" data-i18n="downloads.empty">沒有下載的檔案。檔案保留 7 天。</p>
+      <button value="close" data-i18n="common.close">關閉</button>
     </form>
   </dialog>
 
   <dialog id="upload-dialog" class="menu-dialog">
     <form method="dialog">
-      <h2>網頁要求選擇檔案</h2>
-      <label id="upload-pick" class="file-pick">選擇檔案<input id="upload-input" class="visually-hidden" type="file"></label>
+      <h2 data-i18n="upload.title">網頁要求選擇檔案</h2>
+      <label id="upload-pick" class="file-pick"><span data-i18n="upload.pick">選擇檔案</span><input id="upload-input" class="visually-hidden" type="file"></label>
       <p id="upload-status" class="empty"></p>
-      <button value="cancel">取消</button>
+      <button value="cancel" data-i18n="common.cancel">取消</button>
     </form>
   </dialog>
 
-  <section id="native" class="native" hidden aria-label="原生 Flash">
+  <section id="native" class="native" hidden data-i18n-aria="native.title" aria-label="原生 Flash">
     <header class="native-bar">
-      <span>原生 Flash</span>
+      <span data-i18n="native.title">原生 Flash</span>
       <span class="native-actions">
-        <button type="button" data-act="remember" aria-pressed="false" title="下次開啟時保留這個網站的登入、快取與 Flash 存檔">記住此站</button>
-        <button type="button" data-act="pad" aria-pressed="true">觸控板</button>
-        <button class="icon-btn" type="button" data-act="keyboard" aria-label="鍵盤">⌨</button>
-        <button class="icon-btn" type="button" data-act="full" title="全螢幕" aria-label="全螢幕">⛶</button>
-        <button type="button" data-act="stop">結束</button>
-        <button class="icon-btn" type="button" data-act="close" aria-label="回到瀏覽器">×</button>
+        <button type="button" data-act="remember" aria-pressed="false" data-i18n="native.remember" data-i18n-title="native.remember.tip" title="下次開啟時保留這個網站的登入、快取與 Flash 存檔">記住此站</button>
+        <button type="button" data-act="pad" aria-pressed="true" data-i18n="native.pad">觸控板</button>
+        <button class="icon-btn" type="button" data-act="keyboard" data-i18n-aria="float.kbd" aria-label="鍵盤">⌨</button>
+        <button class="icon-btn" type="button" data-act="full" data-i18n-both="nav.fullscreen" title="全螢幕" aria-label="全螢幕">⛶</button>
+        <button type="button" data-act="stop" data-i18n="native.stop">結束</button>
+        <button class="icon-btn" type="button" data-act="close" data-i18n-aria="native.close" aria-label="回到瀏覽器">×</button>
       </span>
     </header>
     <div class="native-stage">
       <div class="native-screen"></div>
       <div class="native-pad"><div class="trackpad-cursor"></div></div>
       <div class="native-float">
-        <button class="float-btn" type="button" data-act="keyboard" aria-label="鍵盤">⌨</button>
-        <button class="float-btn" type="button" data-act="full" title="離開全螢幕" aria-label="離開全螢幕">⤡</button>
+        <button class="float-btn" type="button" data-act="keyboard" data-i18n-aria="float.kbd" aria-label="鍵盤">⌨</button>
+        <button class="float-btn" type="button" data-act="full" data-i18n-both="nav.fullscreen.exit" title="離開全螢幕" aria-label="離開全螢幕">⤡</button>
       </div>
     </div>
     <div class="native-kbd-bar">
       <input class="native-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-             enterkeyhint="send" placeholder="輸入文字，按送出傳到 Flash…" aria-label="輸入到原生 Flash">
-      <button class="native-kbd-bs" type="button" aria-label="退格">⌫</button>
-      <button class="native-kbd-send" type="button">送出</button>
+             enterkeyhint="send" data-i18n-placeholder="native.input.placeholder" data-i18n-aria="native.input.aria"
+             placeholder="輸入文字，按送出傳到 Flash…" aria-label="輸入到原生 Flash">
+      <button class="native-kbd-bs" type="button" data-i18n-aria="native.bs" aria-label="退格">⌫</button>
+      <button class="native-kbd-send" type="button" data-i18n="kbd.send">送出</button>
     </div>
   </section>
 
