@@ -1,5 +1,7 @@
 # Alight
 
+**繁體中文** | [简体中文](README.zh-CN.md) | [English](README.en.md)
+
 自架遠端瀏覽器：在伺服器端執行 Chromium (Ruffle) 與 Firefox 84 (NPAPI Flash)，透過手機或電腦瀏覽器遠端操作網頁。
 
 > [!WARNING]
@@ -25,8 +27,8 @@
        SHA-256：`4c56d694fd6d3c4b66e88cdb6504882348a0e14bf939d90362da2902347db538`
      - `flashplayer32_0r0_371_linux.x86_64.tar.gz`  
        SHA-256：`62c1a22af9d3e8cf3f3a219100482d8e274343641bf575cfb312ba1ee50389fd`
-1. 將該檔案存放在伺服器本機路徑（例如 `/path/to/libflashplayer.so`），於下方部署步驟掛載至容器內的 `/data/flash/libflashplayer.so` 即可自動啟用。
-2. 若尚未準備外掛檔，仍可直接先啟動容器測試，系統會自動使用內建的開源 Ruffle 模擬器。
+2. 將該檔案存放在伺服器本機路徑（例如 `/path/to/libflashplayer.so`），於下方部署步驟掛載至容器內的 `/data/flash/libflashplayer.so` 即可自動啟用。
+3. 若尚未準備外掛檔，仍可直接先啟動容器測試，系統會自動使用內建的開源 Ruffle 模擬器。
 
 ---
 

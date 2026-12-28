@@ -5,6 +5,7 @@
 // rebuilds every replay element) keeps a running game instead of restarting it. Everything a SWF loads goes through /proxy/raw/, and its TCP sockets through
 // alight's /socket/ bridge for the host:port pairs the user has allowed.
 
+import { t } from './lib/i18n.js';
 import { absolutize, unproxy } from './lib/rewrite.js';
 
 const SWF_SELECTOR = 'embed, object';
@@ -109,7 +110,7 @@ function loadRuffle() {
     script.onload = () => resolve(window.RufflePlayer.newest());
     script.onerror = () => {
       ruffleLoading = null;
-      reject(new Error('Ruffle 載入失敗'));
+      reject(new Error(t('flash.ruffle.err')));
     };
     document.head.append(script);
   });
@@ -280,7 +281,7 @@ export class FlashView {
     const native = document.createElement('button');
     native.type = 'button';
     native.className = 'flash-native-btn';
-    native.textContent = '原生 Flash';
+    native.textContent = t('native.title');
     native.style.top = '4px';
     native.style.right = '4px';
     native.addEventListener('click', () => this.onNative?.(this.mirror.pageUrl));
@@ -349,6 +350,6 @@ export class FlashView {
 
 // Shared by both modes: stream mode hears about missing sockets from the server.
 export function askSocket(host, port, send) {
-  const ok = confirm(`Flash 想連線到 ${host}:${port}（TCP）。\n允許後所有裝置與分頁都能連這個位址，要允許嗎？`);
+  const ok = confirm(t('flash.socket.confirm', { host, port }));
   if (ok) send({ type: 'socket.allow', host, port });
 }

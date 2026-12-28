@@ -2,6 +2,8 @@
 // server and are shared by every device; this module draws them and sends the changes.
 // Uploads: the page's file picker becomes a picker on this device (see server/uploads.js).
 
+import { t } from './lib/i18n.js';
+
 const MAX_UPLOAD = 100 * 1024 ** 2;
 
 const $ = (id) => document.getElementById(id);
@@ -66,7 +68,7 @@ export class Library {
     btn.disabled = !/^https?:/i.test(url);
     btn.textContent = marked ? '★' : '☆';
     btn.classList.toggle('active', marked);
-    btn.title = marked ? '移除書籤' : '加入書籤';
+    btn.title = marked ? t('nav.bookmark.remove') : t('nav.bookmark.add');
     btn.setAttribute('aria-label', btn.title);
   }
 
@@ -96,11 +98,11 @@ export class Library {
       });
       li.append(
         link,
-        button('✎', '改名', () => {
-          const title = prompt('書籤名稱', b.title);
+        button('✎', t('bookmarks.rename'), () => {
+          const title = prompt(t('bookmarks.rename.prompt'), b.title);
           if (title !== null) this.send({ type: 'bookmark.rename', id: b.id, title });
         }),
-        button('×', '刪除', () => this.send({ type: 'bookmark.remove', id: b.id })),
+        button('×', t('bookmarks.delete'), () => this.send({ type: 'bookmark.remove', id: b.id })),
       );
       list.append(li);
     }
@@ -116,13 +118,13 @@ export class Library {
     for (const d of list) {
       const was = before.get(d.id);
       if (was === d.state) continue;
-      if (!was && d.state === 'progress') this.status(`下載中：${d.name}`);
+      if (!was && d.state === 'progress') this.status(t('downloads.status.progress', { name: d.name }));
       if (d.state === 'done') {
-        this.status(`下載完成：${d.name}`);
+        this.status(t('downloads.status.done', { name: d.name }));
         // The device looking at the tab that started it gets the file right away.
         if (d.tab !== null && d.tab === this.activeTab()?.id) this.fetchDownload(d);
       }
-      if (d.state === 'failed') this.status(`下載失敗：${d.name}（${d.error ?? ''}）`, true);
+      if (d.state === 'failed') this.status(t('downloads.status.failed', { name: d.name, err: d.error ?? '' }), true);
     }
   }
 
@@ -146,10 +148,10 @@ export class Library {
       main.innerHTML = '<span class="item-title"></span><span class="item-sub"></span>';
       main.querySelector('.item-title').textContent = d.name;
       main.querySelector('.item-sub').textContent =
-        d.state === 'done' ? formatSize(d.size) : d.state === 'progress' ? '下載中…' : `失敗：${d.error ?? ''}`;
+        d.state === 'done' ? formatSize(d.size) : d.state === 'progress' ? t('downloads.progress') : t('downloads.failed', { err: d.error ?? '' });
       li.append(main);
-      if (d.state === 'done') li.append(button('⬇', '存到這台裝置', () => this.fetchDownload(d)));
-      li.append(button('×', d.state === 'progress' ? '取消' : '刪除', () => this.send({ type: 'download.remove', id: d.id })));
+      if (d.state === 'done') li.append(button('⬇', t('downloads.save'), () => this.fetchDownload(d)));
+      li.append(button('×', d.state === 'progress' ? t('common.cancel') : t('bookmarks.delete'), () => this.send({ type: 'download.remove', id: d.id })));
       list.append(li);
     }
   }
@@ -163,7 +165,7 @@ export class Library {
     const input = $('upload-input');
     input.value = '';
     input.multiple = Boolean(msg.multiple);
-    $('upload-status').textContent = msg.multiple ? '可以選多個檔案，每個最多 100 MB' : '每個檔案最多 100 MB';
+    $('upload-status').textContent = msg.multiple ? t('upload.hint.multi') : t('upload.hint.single');
     $('upload-pick').classList.remove('busy');
     $('upload-dialog').showModal();
   }
@@ -172,7 +174,7 @@ export class Library {
     if (!this.chooser || !files.length) return;
     const big = files.find((f) => f.size > MAX_UPLOAD);
     if (big) {
-      $('upload-status').textContent = `「${big.name}」超過 100 MB 上限`;
+      $('upload-status').textContent = t('upload.err.tooLarge', { name: big.name });
       return;
     }
     const chooser = this.chooser;
@@ -180,7 +182,7 @@ export class Library {
     const ids = [];
     try {
       for (const [i, file] of files.entries()) {
-        $('upload-status').textContent = `上傳中 ${i + 1}/${files.length}：${file.name}`;
+        $('upload-status').textContent = t('upload.progress', { i: i + 1, total: files.length, name: file.name });
         const res = await fetch(`/api/upload?name=${encodeURIComponent(file.name)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/octet-stream' },
@@ -191,7 +193,7 @@ export class Library {
         ids.push(body.id);
       }
     } catch (err) {
-      $('upload-status').textContent = `上傳失敗：${err.message}`;
+      $('upload-status').textContent = t('upload.err.failed', { err: err.message });
       $('upload-pick').classList.remove('busy');
       return;
     }

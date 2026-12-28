@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - 'v*'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -46,6 +47,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+            type=ref,event=branch,enable=${{ github.ref != 'refs/heads/master' }}
             type=ref,event=tag
             type=sha,format=short,prefix=sha-
 
@@ -56,6 +58,7 @@ jobs:
           file: Containerfile
           push: true
           provenance: false
+          outputs: type=registry,compression=zstd,compression-level=15,force-compression=true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

@@ -10,6 +10,7 @@
 
 import { FullScreen } from './fullscreen.js';
 import { TrackpadGestures } from './lib/gestures.js';
+import { t } from './lib/i18n.js';
 import { Zoom } from './lib/zoom.js';
 
 let RFB = null;
@@ -400,7 +401,7 @@ export class NativeView {
     // noVNC's direct touch maps fingers without knowing about our transform.
     if (!this.trackpad) this.resetZoom();
     this.pad.hidden = !this.trackpad;
-    this.padBtn.textContent = this.trackpad ? '觸控板' : '直接觸控';
+    this.padBtn.textContent = this.trackpad ? t('native.pad') : t('native.touch');
     this.padBtn.setAttribute('aria-pressed', String(this.trackpad));
     this.placeCursor();
   }
@@ -583,12 +584,12 @@ export class NativeView {
     this.state = state;
     const kept = Boolean(state.site);
     // Short, so the bar still fits on a phone; the site name is in the tooltip.
-    this.rememberBtn.textContent = kept ? '已記住' : '記住此站';
-    this.rememberBtn.title = kept ? `已記住 ${state.site}：登入、快取與 Flash 存檔會保留（再按一次取消並刪除）` : '下次開啟時保留這個網站的登入、快取與 Flash 存檔';
+    this.rememberBtn.textContent = kept ? t('native.remembered') : t('native.remember');
+    this.rememberBtn.title = kept ? t('native.remembered.tip', { site: state.site }) : t('native.remember.tip');
     this.rememberBtn.setAttribute('aria-pressed', String(kept));
     this.rememberBtn.hidden = !state.running || (!kept && !state.candidate);
     if (!state.running) {
-      if (this.visible) this.onStatus?.('原生 Flash 已結束');
+      if (this.visible) this.onStatus?.(t('native.ended'));
       this.hide();
       return;
     }
@@ -598,7 +599,7 @@ export class NativeView {
   open(url) {
     this.wanted = true;
     this.el.hidden = false;
-    this.onStatus?.('原生 Flash 啟動中…');
+    this.onStatus?.(t('native.starting'));
     if (url) this.send({ type: 'native.open', url, width: 1280, height: 800 });
     else if (this.state.running) this.connect();
   }
@@ -613,10 +614,32 @@ export class NativeView {
     this.rfb = null;
   }
 
+  showLoadError() {
+    this.pad.hidden = true;
+    const box = document.createElement('div');
+    box.className = 'native-error';
+    const msg = document.createElement('p');
+    msg.textContent = t('native.err.load');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = t('native.reload');
+    btn.addEventListener('click', () => location.reload());
+    box.append(msg, btn);
+    this.screen.replaceChildren(box);
+  }
+
   async connect() {
-    RFB ??= (await import('/vendor/novnc/core/rfb.js')).default;
-    Keyboard ??= (await import('/vendor/novnc/core/input/keyboard.js')).default;
+    try {
+      RFB ??= (await import('/vendor/novnc/core/rfb.js')).default;
+      Keyboard ??= (await import('/vendor/novnc/core/input/keyboard.js')).default;
+    } catch (err) {
+      console.error('native: failed to load noVNC', err);
+      this.onStatus?.(t('native.err.load'));
+      this.showLoadError();
+      return;
+    }
     if (!this.wanted || this.rfb) return;
+    this.applyMode();
     if (!this.keyboard) {
       this.keyboard = new Keyboard(this.input);
       this.keyboard.onkeyevent = (sym, code, down) => {
@@ -645,7 +668,7 @@ export class NativeView {
     rfb.qualityLevel = 6;
     rfb.compressionLevel = 2;
     rfb.addEventListener('connect', () => {
-      this.onStatus?.(`原生 Flash：${this.state.url}`);
+      this.onStatus?.(t('native.connected', { url: this.state.url }));
       const { w, h } = this.fbSize;
       this.cursor = { x: w / 2, y: h / 2 };
       this.placeCursor();

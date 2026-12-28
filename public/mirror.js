@@ -6,6 +6,7 @@
 
 import { Replayer } from '/vendor/rrweb.mjs';
 import { TrackpadGestures } from './lib/gestures.js';
+import { t } from './lib/i18n.js';
 import { filterEvents, isTextField } from './lib/mirror-events.js';
 import { rewriteEvents, unproxy } from './lib/rewrite.js';
 
@@ -49,7 +50,7 @@ export class MirrorView {
     this.xBtn.type = 'button';
     this.xBtn.className = 'mirror-img-x';
     this.xBtn.textContent = '✕';
-    this.xBtn.title = '移除這張圖片';
+    this.xBtn.title = t('mirror.img.remove');
     this.xBtn.hidden = true;
     this.xBtn.addEventListener('pointerenter', () => clearTimeout(this.xTimer));
     this.xBtn.addEventListener('click', (e) => {
@@ -339,7 +340,7 @@ export class MirrorView {
         el.poster = img.src;
         if (!this.videoHinted) {
           this.videoHinted = true;
-          this.onHint?.('這段影片在鏡像模式只顯示截圖，切到「串流」可看動態畫面');
+          this.onHint?.(t('mirror.video.hint'));
         }
       }
     };
@@ -461,7 +462,7 @@ export class MirrorView {
       if (new URL(this.proxyPath(el), location.href).searchParams.get('orig') === '1') return;
       e.preventDefault();
       this.loadFullImage(el, { orig: true });
-      this.onHint?.('已載入原圖');
+      this.onHint?.(t('mirror.img.orig'));
     }, true);
 
     doc.addEventListener('submit', (e) => e.preventDefault(), true);
@@ -472,7 +473,7 @@ export class MirrorView {
         this.focusId = this.idOf(el);
         this.parkedId = null;
         this.onFieldFocus?.(true);
-      } else if (el.isContentEditable) this.onHint?.('這個編輯區在鏡像模式無法輸入，請切到「串流」');
+      } else if (el.isContentEditable) this.onHint?.(t('mirror.editable.hint'));
     }, true);
     doc.addEventListener('focusout', (e) => {
       if (this.idOf(e.target) === this.focusId) {
