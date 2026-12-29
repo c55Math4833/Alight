@@ -1,6 +1,6 @@
 {
   "name": "alight",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "license": "MIT",
   "private": true,
   "description": "Self-hosted remote browser with cleaned page mirroring, screen streaming and Flash support",

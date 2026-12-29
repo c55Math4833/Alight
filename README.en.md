@@ -9,6 +9,18 @@ Self-hosted remote browser: runs Chromium (Ruffle) and Firefox 84 (NPAPI Flash) 
 
 ---
 
+## Screenshots
+
+| Sign-In Page | Settings Menu |
+| :---: | :---: |
+| <img src="docs/0.avif" alt="Alight sign-in page" width="320"> | <img src="docs/2.avif" alt="Alight settings menu" width="320"> |
+
+| Desktop Native Flash | Mobile Trackpad Mode | Mobile CJK Input Bar |
+| :---: | :---: | :---: |
+| <img src="docs/3.avif" alt="Desktop Native Flash view" width="260"> | <img src="docs/4.avif" alt="Mobile Native Flash trackpad mode" width="220"> | <img src="docs/5.avif" alt="Mobile Native Flash CJK input bar" width="220"> |
+
+---
+
 ## System Requirements
 
 - **Architecture**: x86_64 (the Flash compatibility environment only supports x86_64)

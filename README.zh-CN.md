@@ -9,6 +9,18 @@
 
 ---
 
+## 界面预览
+
+| 登录界面 | 设置菜单 |
+| :---: | :---: |
+| <img src="docs/0.avif" alt="Alight 登录界面" width="320"> | <img src="docs/2.avif" alt="Alight 设置菜单" width="320"> |
+
+| 桌面版原生 Flash | 移动版触控板模式 | 移动版中文输入栏 |
+| :---: | :---: | :---: |
+| <img src="docs/3.avif" alt="桌面版原生 Flash 界面" width="260"> | <img src="docs/4.avif" alt="移动版原生 Flash 触控板模式" width="220"> | <img src="docs/5.avif" alt="移动版原生 Flash 中文输入栏" width="220"> |
+
+---
+
 ## 系统要求
 
 - **硬件架构**：x86_64（Flash 兼容环境仅支持 x86_64）
