@@ -9,7 +9,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import os from 'node:os';
-import { chromium, devices } from 'playwright';
+import { chromium, devices } from 'playwright-core';
 import sharp from 'sharp';
 import WebSocket from 'ws';
 import { isPrivateAddress } from '../server/netpolicy.js';

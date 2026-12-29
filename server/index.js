@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { WebSocketServer } from 'ws';
 import { Auth } from './auth.js';
 import { Bookmarks } from './bookmarks.js';
@@ -141,6 +142,26 @@ function novncFile(pathname) {
 }
 
 const isRuffleFile = (pathname) => pathname.startsWith('/vendor/ruffle/') && Boolean(VENDOR[pathname]);
+const COMPRESSIBLE_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg']);
+const STATIC_CACHE_MAX = 512 * 1024;
+const staticCache = new Map(); // file -> { etag, type, body, gz }
+
+function sendCachedStatic(req, res, entry, pathname) {
+  const headers = { ...SECURITY_HEADERS, ETag: entry.etag, 'Cache-Control': 'no-cache' };
+  if (isRuffleFile(pathname)) headers['Access-Control-Allow-Origin'] = '*';
+  if (req.headers['if-none-match'] === entry.etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  const useGz = Boolean(entry.gz) && /\bgzip\b/i.test(req.headers['accept-encoding'] ?? '');
+  const payload = useGz ? entry.gz : entry.body;
+  if (useGz) {
+    headers['Content-Encoding'] = 'gzip';
+    headers.Vary = 'Accept-Encoding';
+  }
+  res.writeHead(200, { ...headers, 'Content-Type': entry.type, 'Content-Length': payload.length });
+  res.end(req.method === 'HEAD' ? undefined : payload);
+}
 
 function serveStatic(req, res, pathname) {
   if (pathname === '/') pathname = '/index.html';
@@ -163,12 +184,27 @@ function serveStatic(req, res, pathname) {
   const vendored = VENDOR[pathname] ?? novncFile(pathname);
   const file = vendored ?? path.join(config.publicDir, path.normalize(pathname));
   if (!vendored && !file.startsWith(config.publicDir + path.sep)) return send(res, 403, 'Forbidden');
+  if (process.env.NODE_ENV === 'production') {
+    const cached = staticCache.get(file);
+    if (cached) return sendCachedStatic(req, res, cached, pathname);
+  }
   fs.stat(file, (err, stat) => {
     if (err || !stat.isFile()) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
     const ext = path.extname(vendored ? pathname : file);
+    const type = MIME[ext] ?? 'application/octet-stream';
     // Always revalidate (cheap 304s via ETag). A max-age here let a phone mix a fresh app.js
     // with a stale stream.js/mirror.js from the HTTP cache after a deploy, which broke the UI.
     const etag = `"${stat.size.toString(16)}-${Math.round(stat.mtimeMs).toString(16)}"`;
+    if (stat.size <= STATIC_CACHE_MAX) {
+      fs.readFile(file, (rErr, body) => {
+        if (rErr) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
+        const gz = COMPRESSIBLE_EXT.has(ext) && body.length >= 1024 ? zlib.gzipSync(body, { level: 6 }) : null;
+        const entry = { etag, type, body, gz: gz && gz.length < body.length ? gz : null };
+        if (process.env.NODE_ENV === 'production' && staticCache.size < 200) staticCache.set(file, entry);
+        sendCachedStatic(req, res, entry, pathname);
+      });
+      return;
+    }
     const headers = { ...SECURITY_HEADERS, ETag: etag, 'Cache-Control': 'no-cache' };
     if (isRuffleFile(pathname)) headers['Access-Control-Allow-Origin'] = '*';
     if (req.headers['if-none-match'] === etag) {
@@ -177,7 +213,7 @@ function serveStatic(req, res, pathname) {
     }
     res.writeHead(200, {
       ...headers,
-      'Content-Type': MIME[ext] ?? 'application/octet-stream',
+      'Content-Type': type,
       'Content-Length': stat.size,
     });
     if (req.method === 'HEAD') return res.end();

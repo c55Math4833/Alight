@@ -9,6 +9,18 @@
 
 ---
 
+## 畫面預覽
+
+| 登入畫面 | 設定選單 |
+| :---: | :---: |
+| <img src="docs/0.avif" alt="Alight 登入畫面" width="320"> | <img src="docs/2.avif" alt="Alight 設定選單" width="320"> |
+
+| 電腦版原生 Flash | 行動版觸控板模式 | 行動版中文輸入列 |
+| :---: | :---: | :---: |
+| <img src="docs/3.avif" alt="電腦版原生 Flash 畫面" width="260"> | <img src="docs/4.avif" alt="行動版原生 Flash 觸控板模式" width="220"> | <img src="docs/5.avif" alt="行動版原生 Flash 中文輸入列" width="220"> |
+
+---
+
 ## 系統需求
 
 - **硬體架構**：x86_64（Flash 相容環境僅支援 x86_64）

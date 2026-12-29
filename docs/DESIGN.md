@@ -4,7 +4,7 @@
 
 ## 部署
 
-- **單一容器**：以 `ubuntu:24.04` 為基底，安裝 Node.js 22 LTS、Playwright 1.63.0（Chromium）以及原生 Flash 執行環境（Firefox 84.0.2 + noVNC，不含 Adobe 專有二進位檔），以 rootless podman 執行於伺服器上。
+- **單一容器**：以 `debian:bookworm-slim` 為基底，安裝 Node.js 22 LTS、`playwright-core` 1.63.0（Chromium headless shell）以及原生 Flash 執行環境（Firefox 84.0.2 + noVNC，不含 Adobe 專有二進位檔），以 rootless podman 執行於伺服器上。
 - **網路**：容器只綁 `127.0.0.1:8848`，由 `tailscale serve` 提供 `https://<主機>.<tailnet>.ts.net:8848`，只限 tailnet。HTTPS 是 PWA 與 Service Worker 的必要條件。
 - **常駐**：Quadlet，即 systemd 使用者服務（部署帳號需啟用 linger），開機自動啟動。
 - **認證**：單一密碼。
@@ -99,7 +99,7 @@ Chrome 遠端桌面式的觸控板，用在串流模式與原生 Flash；鏡像�
 - 記住網站（預設全部用完即丟）：清單內的網站（`61.com.tw` 這類可註冊網域，子網域一併符合）在 session 結束時把 cookie 與 Web 儲存（登入）、HTTP 快取（約 20 MB 的 SWF 不必重抓，上限固定 500 MB）與 Flash 本機儲存（`.macromedia`，遊戲的「記住帳號」）存到 `/data/native/<網站>/`，下次啟動時還原；只帶這幾項，設定檔與擴充套件絕不帶回。結束時先等 Firefox 自己收尾（最多 5 秒）再存，伺服器重啟時也會存；移除網站、按「清除」會刪資料，且那個 session 不會再存回。
 - 顯示：Xvfb 與 x11vnc，由 Node 伺服器轉接 WebSocket 給 noVNC 用戶端；不傳聲音，並套用觸控板。
 - **鍵盤模式（電腦版／行動版）**：串流模式與原生 Flash 共用「鍵盤模式」設定（自動／電腦版／行動版，預設依 `pointer: coarse` 自動選擇）。電腦版沿用隱藏輸入框直接傳送實體按鍵並隱藏 `⌨` 圖示；行動版於底部展開可見輸入列（無 `SENTINEL`、不干擾原生 IME 組字），按「送出」傳送文字、按 Enter 送出文字並送遠端換行，並附帶退格鍵 `⌫`。
-- **原生 Flash 文字輸入**：已確定送出的文字與按鍵透過 `native-typer.py`（X11 XTest + 32 格 LRU keycode 池）循序送入 Xvfb，避免 x11vnc keycode 耗盡與注音重複送字。
+- **原生 Flash 文字輸入**：已確定送出的文字與按鍵透過編譯後的 C 版 `native-typer`（`server/native-typer.c`，X11 XTest + 32 格 LRU keycode 池；本機未編譯開發環境自動退回 `native-typer.py`）循序送入 Xvfb，避免 x11vnc keycode 耗盡與注音重複送字。
 - **信任清單**：`/data/native-trust.json`（全伺服器共用，首次升級由既有的 `native-sites.json` 匯入）限制只有信任的網域（含子網域）能啟動原生 Flash；未信任網站在伺服器端直接拒絕啟動，自動偵測到 Flash 時改為送出 `native.untrusted` 詢問使用者是否加入信任。
 - 隔離：
   - 實際的隔離：容器本身是 rootless podman 的 `pwuser`（無 setuid），Firefox 與主服務同一個使用者；沒有另外的使用者。每次啟動用全新的暫存設定檔，結束時刪除。

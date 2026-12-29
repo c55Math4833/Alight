@@ -138,6 +138,17 @@
           <span data-i18n="menu.kbd.mobile">行動版（顯示輸入列，支援手機中文輸入法）</span>
         </label>
       </fieldset>
+      <fieldset id="native-vnc-settings" class="setting-group" hidden>
+        <legend data-i18n="menu.nativeVnc.legend">原生 Flash 畫面壓縮</legend>
+        <label class="setting slider">
+          <span><span data-i18n="menu.nativeVnc.quality">畫質</span> (<span id="val-native-quality">6</span>)</span>
+          <input id="set-native-quality" type="range" min="0" max="9" step="1">
+        </label>
+        <label class="setting slider">
+          <span><span data-i18n="menu.nativeVnc.compression">壓縮程度</span> (<span id="val-native-compression">6</span>)</span>
+          <input id="set-native-compression" type="range" min="0" max="9" step="1">
+        </label>
+      </fieldset>
       <fieldset id="trackpad-settings" class="setting-group">
         <legend data-i18n="menu.trackpad.legend">觸控板</legend>
         <label class="setting slider">

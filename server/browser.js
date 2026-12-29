@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { FLASH_MODES, FlashSupport } from './flash.js';
 import { upgradedUrl } from './https-only.js';
 import { Mirror } from './mirror.js';
@@ -503,6 +503,16 @@ export class Browser extends EventEmitter {
       args: [
         '--disable-blink-features=AutomationControlled',
         '--autoplay-policy=no-user-gesture-required',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-component-update',
+        '--disable-sync',
+        '--disable-default-apps',
+        '--disable-translate',
+        '--no-first-run',
+        '--metrics-recording-only',
+        '--mute-audio',
+        '--renderer-process-limit=2',
         // Server-side Ruffle and its socket bridge live on 127.0.0.1, which Chromium's local
         // network access checks refuse to a public https page (hua.61.com.tw).
         '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests',
@@ -549,8 +559,7 @@ export class Browser extends EventEmitter {
     });
     const cdp = await page.context().newCDPSession(page);
     const tab = new Tab(this.nextId++, page, cdp, this);
-    await tab.flash.install();
-    await tab.init();
+    await Promise.all([tab.flash.install(), tab.init()]);
     await tab.setViewport(viewport);
     tab.on('update', () => this.emit('tabs'));
     this.tabs.set(tab.id, tab);

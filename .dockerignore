@@ -13,6 +13,10 @@ scripts/deploy.sh
 scripts/env.sh
 scripts/e2e-remote.sh
 scripts/build-image.sh
+scripts/e2e.mjs
+server/native-typer.py
+compose.yaml
+Containerfile
 e2e-out
 *.md
 
