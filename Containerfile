@@ -11,7 +11,7 @@ ARG FIREFOX_SHA256=4d987bc87b56dfd2518e162401496c247750ca0a18d8c9072c9ad1ecbd67c
 ARG NOVNC_URL=https://github.com/novnc/noVNC/archive/refs/tags/v1.6.0.tar.gz
 ARG NOVNC_SHA256=5066103959ef4e9b10f37e5a148627360dd8414e4cf8a7db92bdbd022e728aaa
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils bzip2 \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils bzip2 gcc libc6-dev libx11-dev libxtst-dev \
  && mkdir -p /out/usr/local/bin /out/opt/legacy /out/opt/novnc /tmp/dl \
  && cd /tmp/dl \
  && curl -fsSL -o node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
@@ -35,8 +35,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev \
- && ./node_modules/.bin/playwright install --only-shell chromium \
+COPY server/native-typer.c ./server/native-typer.c
+RUN gcc -O2 -s -Wall -Wextra -o /out/usr/local/bin/native-typer server/native-typer.c -lX11 -lXtst \
+ && npm ci --omit=dev \
+ && ./node_modules/.bin/playwright-core install --only-shell chromium \
  && rm -rf /ms-playwright/ffmpeg-* \
            /app/node_modules/@img/sharp-wasm32 \
            /app/node_modules/playwright-core/lib/vite \
@@ -58,7 +60,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Layer 1: Minimal runtime libraries for Chromium headless shell, Firefox 84, Xvfb/x11vnc, and single-weight Noto CJK
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates python3 libcurl4 locales \
+      ca-certificates libcurl4 locales \
       libxkbcommon-x11-0 libxkbcommon0 \
       xvfb x11vnc x11-apps xdotool proxychains4 \
       libxtst6 libxt6 libdbus-glib-1-2 libgtk2.0-0 libgtk-3-0 libasound2 \
@@ -78,14 +80,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && chown -R pwuser:pwuser /data \
  && dpkg --purge --force-depends libgl1-mesa-dri libllvm15 libz3-4 systemd libsystemd-shared tk8.6 tcl8.6 libtk8.6 libtcl8.6 groff-base \
  && find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'zh_TW*' ! -name 'zh_CN*' ! -name 'ja*' ! -name 'ko*' ! -name 'en*' -exec rm -rf {} + \
+ && find /usr/share/zoneinfo -mindepth 1 -maxdepth 2 -type f ! -path '*/UTC' ! -path '*/Etc/*' ! -path '*/Asia/Taipei' ! -path '*/Asia/Shanghai' ! -path '*/Asia/Hong_Kong' ! -path '*/Asia/Tokyo' ! -path '*/Asia/Seoul' ! -path '*/America/New_York' ! -path '*/America/Los_Angeles' ! -path '*/Europe/London' -delete \
+ && rm -f /usr/bin/bitmap /usr/bin/bmtoa /usr/bin/atobm /usr/bin/ico /usr/bin/oclock /usr/bin/x11perf* /usr/bin/xbiff /usr/bin/xcalc /usr/bin/xclipboard /usr/bin/xclock /usr/bin/xconsole /usr/bin/xcursorgen /usr/bin/xcutsel /usr/bin/xditview /usr/bin/xedit /usr/bin/xeyes /usr/bin/xgc /usr/bin/xload /usr/bin/xlogo /usr/bin/xmag /usr/bin/xman /usr/bin/xmore /usr/bin/xwud \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
            /usr/share/doc/* /usr/share/man/* /usr/share/info/* \
            /usr/share/i18n/* /usr/share/icons/* /usr/share/tcltk/* \
-           /usr/share/groff/* /usr/share/bash-completion/* /tmp/* /var/tmp/*
+           /usr/share/groff/* /usr/share/bash-completion/* \
+           /usr/share/mime/packages/freedesktop.org.xml /tmp/* /var/tmp/*
 
-# Layer 2: Pre-verified Node binary (no npm/corepack), Firefox 84, noVNC, Chromium shell, and production node_modules
-COPY --from=builder /out/usr/local/bin/node /usr/local/bin/node
+# Layer 2: Pre-verified Node binary, native-typer C binary, Firefox 84, noVNC, Chromium shell, and production node_modules
+COPY --from=builder /out/usr/local/bin /usr/local/bin
 COPY --from=builder /out/opt /opt
 COPY --from=builder /ms-playwright /ms-playwright
 

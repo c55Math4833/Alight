@@ -385,9 +385,12 @@ export class NativeFlash extends EventEmitter {
     const s = this.session;
     if (!s) return null;
     if (s.typer && s.typer.exitCode === null) return s.typer;
-    const typerPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'native-typer.py');
     const env = { ...process.env, DISPLAY, LANG: process.env.LANG || 'zh_TW.UTF-8', LC_ALL: process.env.LC_ALL || 'zh_TW.UTF-8' };
-    const p = spawn('python3', [typerPath], { env, stdio: ['pipe', 'pipe', 'inherit'] });
+    const binPath = '/usr/local/bin/native-typer';
+    const pyPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'native-typer.py');
+    const p = fs.existsSync(binPath)
+      ? spawn(binPath, [], { env, stdio: ['pipe', 'pipe', 'inherit'] })
+      : spawn('python3', [pyPath], { env, stdio: ['pipe', 'pipe', 'inherit'] });
     p.on('error', (err) => console.error('native-typer spawn error:', err.message));
     p.on('exit', () => { if (s.typer === p) s.typer = null; });
     s.typer = p;

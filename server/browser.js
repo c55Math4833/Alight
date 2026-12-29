@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { FLASH_MODES, FlashSupport } from './flash.js';
 import { upgradedUrl } from './https-only.js';
 import { Mirror } from './mirror.js';
