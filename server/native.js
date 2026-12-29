@@ -66,6 +66,12 @@ const USER_JS = {
   'browser.cache.disk.smart_size.enabled': false,
   'browser.cache.disk.capacity': 512000,
   'browser.backspace_action': 2,
+  // Single kiosk tab: cap extra content processes to cut Firefox idle overhead without shrinking asset cache.
+  'dom.ipc.processCount': 1,
+  'dom.ipc.processCount.webIsolated': 1,
+  'browser.sessionhistory.max_total_viewers': 0,
+  'extensions.pocket.enabled': false,
+  'toolkit.cosmeticAnimations.enabled': false,
 };
 
 // Firefox 84 asks "Run Adobe Flash" on every page, and its click-to-play prompt has nowhere to
@@ -268,7 +274,7 @@ export class NativeFlash extends EventEmitter {
     await waitFor(() => fs.existsSync(`/tmp/.X11-unix/X${DISPLAY.slice(1)}`), 5000);
     run('x11vnc', 'x11vnc', [
       '-display', DISPLAY, '-rfbport', String(VNC_PORT), '-localhost', '-passwd', password,
-      '-forever', '-shared', '-noxdamage', '-nowf', '-cursor', 'arrow', '-quiet',
+      '-forever', '-shared', '-noxdamage', '-nowf', '-wait', '10', '-defer', '10', '-cursor', 'arrow', '-quiet',
     ]);
     run('firefox', 'proxychains4', [
       '-f', path.join(dir, 'proxychains.conf'),
@@ -289,7 +295,17 @@ export class NativeFlash extends EventEmitter {
       await execOut('xdotool', ['windowfocus', win], env).catch(() => {});
       return true;
     }, 10000).catch(() => {});
-    session.dialogTimer = setInterval(() => this.answerStorageDialog(session), 2000);
+    session.dialogChecks = 0;
+    const scheduleDialogCheck = () => {
+      if (this.session !== session) return;
+      const delay = session.dialogChecks < 15 ? 2000 : 15000;
+      session.dialogTimer = setTimeout(async () => {
+        session.dialogChecks++;
+        await this.answerStorageDialog(session);
+        scheduleDialogCheck();
+      }, delay);
+    };
+    scheduleDialogCheck();
     this.emit('state', this.state());
     return this.state();
   }
@@ -298,7 +314,7 @@ export class NativeFlash extends EventEmitter {
     const s = this.session;
     if (!s) return;
     this.session = null;
-    clearInterval(s.dialogTimer);
+    clearTimeout(s.dialogTimer);
     for (const p of s.procs.reverse()) {
       if (p.exitCode === null) p.kill('SIGTERM');
     }
@@ -467,7 +483,7 @@ async function waitFor(check, ms) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (await check()) return;
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 50));
   }
   throw new Error('原生 Flash 啟動逾時');
 }

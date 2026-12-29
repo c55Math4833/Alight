@@ -21,6 +21,8 @@ const DEFAULT_SETTINGS = {
   mirrorTrackpad: false,
   speed: 1.5,
   accel: 1,
+  nativeQuality: 6,
+  nativeCompression: 6,
   desktopSite: false,
   dataSaver: false,
   blockImages: false,
@@ -228,6 +230,7 @@ const handlers = {
     if (document.activeElement !== $('native-sites')) $('native-sites').value = (msg.sites ?? []).join('\n');
     if (document.activeElement !== $('native-trusted')) $('native-trusted').value = (msg.trusted ?? []).join('\n');
     $('native-open').hidden = !msg.available;
+    $('native-vnc-settings').hidden = !msg.available;
     $('native-open').textContent = msg.running ? t('menu.native.return') : t('menu.native.open');
     nativeView.update(msg);
   },
@@ -561,6 +564,10 @@ $('menu').addEventListener('click', () => {
   $('set-allowlist').value = settings.imageAllowList.join('\n');
   $('set-speed').value = settings.speed;
   $('set-accel').value = settings.accel;
+  $('set-native-quality').value = settings.nativeQuality;
+  $('val-native-quality').textContent = settings.nativeQuality;
+  $('set-native-compression').value = settings.nativeCompression;
+  $('val-native-compression').textContent = settings.nativeCompression;
   for (const input of document.querySelectorAll('input[name="kbd-mode"]')) {
     input.checked = input.value === settings.keyboardMode;
   }
@@ -615,6 +622,18 @@ $('set-accel').addEventListener('input', (e) => {
   saveSettings();
   stream.applySettings();
   mirror.applySettings();
+});
+$('set-native-quality').addEventListener('input', (e) => {
+  settings.nativeQuality = Number(e.target.value);
+  $('val-native-quality').textContent = settings.nativeQuality;
+  saveSettings();
+  nativeView.applyQuality();
+});
+$('set-native-compression').addEventListener('input', (e) => {
+  settings.nativeCompression = Number(e.target.value);
+  $('val-native-compression').textContent = settings.nativeCompression;
+  saveSettings();
+  nativeView.applyQuality();
 });
 $('trackpad-settings').hidden = !isTouch;
 

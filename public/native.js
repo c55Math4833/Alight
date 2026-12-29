@@ -614,6 +614,14 @@ export class NativeView {
     this.rfb = null;
   }
 
+  applyQuality() {
+    if (!this.rfb) return;
+    const q = Number.isFinite(this.settings?.nativeQuality) ? this.settings.nativeQuality : 6;
+    const c = Number.isFinite(this.settings?.nativeCompression) ? this.settings.nativeCompression : 6;
+    this.rfb.qualityLevel = Math.max(0, Math.min(9, Math.round(q)));
+    this.rfb.compressionLevel = Math.max(0, Math.min(9, Math.round(c)));
+  }
+
   showLoadError() {
     this.pad.hidden = true;
     const box = document.createElement('div');
@@ -665,8 +673,8 @@ export class NativeView {
     rfb.resizeSession = false;
     // The hidden input takes the keyboard instead (see bindKeyboard).
     rfb.focusOnClick = false;
-    rfb.qualityLevel = 6;
-    rfb.compressionLevel = 2;
+    this.rfb = rfb;
+    this.applyQuality();
     rfb.addEventListener('connect', () => {
       this.onStatus?.(t('native.connected', { url: this.state.url }));
       const { w, h } = this.fbSize;
@@ -678,7 +686,6 @@ export class NativeView {
       this.rfb = null;
       if (this.wanted && this.state.running) setTimeout(() => this.wanted && this.connect(), 1000);
     });
-    this.rfb = rfb;
     // noVNC rescales its canvas after the container resizes (rotation); follow it, so the
     // cursor stays on the same framebuffer point.
     this.canvasWatch?.disconnect();

@@ -19,9 +19,16 @@ import sharp from 'sharp';
 import { rewriteCss } from '../public/lib/rewrite.js';
 import { isPrivateAddress } from './netpolicy.js';
 
+// Bound libvips native cache and worker threads so image proxying stays fast without ballooning RSS.
+sharp.cache({ memory: 16, files: 0, items: 32 });
+sharp.concurrency(2);
+
 const MAX_BYTES = 30 * 1024 * 1024;
 const PLACEHOLDER_BYTES = 30 * 1024;
 const WEBP_QUALITY = 60;
+const PROXY_CACHE_MAX_BYTES = 6 * 1024 * 1024;
+const PROXY_CACHE_MAX_ENTRY = 512 * 1024;
+const PROXY_CACHE_TTL_MS = 120 * 1000;
 
 // Only resource types; never HTML or scripts, which must not run on alight's origin.
 const ALLOWED_TYPES = [
@@ -158,6 +165,39 @@ function placeholderSvg(width, height, bytes) {
 export class ResourceProxy {
   constructor(browser) {
     this.browser = browser;
+    this.cache = new Map(); // req.url -> { body, type, status, exp }
+    this.cacheBytes = 0;
+  }
+
+  #cacheGet(key) {
+    const entry = this.cache.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.exp) {
+      this.cache.delete(key);
+      this.cacheBytes -= entry.body.length;
+      return null;
+    }
+    // Refresh LRU order.
+    this.cache.delete(key);
+    this.cache.set(key, entry);
+    return entry;
+  }
+
+  #cacheSet(key, entry) {
+    if (entry.body.length > PROXY_CACHE_MAX_ENTRY) return;
+    const prev = this.cache.get(key);
+    if (prev) {
+      this.cacheBytes -= prev.body.length;
+      this.cache.delete(key);
+    }
+    while (this.cacheBytes + entry.body.length > PROXY_CACHE_MAX_BYTES && this.cache.size) {
+      const oldestKey = this.cache.keys().next().value;
+      const oldest = this.cache.get(oldestKey);
+      this.cache.delete(oldestKey);
+      this.cacheBytes -= oldest.body.length;
+    }
+    this.cache.set(key, entry);
+    this.cacheBytes += entry.body.length;
   }
 
   async handle(req, res, query) {
@@ -182,11 +222,23 @@ export class ResourceProxy {
 
   // Images, CSS, fonts: fetched whole with the browser's cookies, then transformed.
   async buffered(req, res, target, query, tab, lan) {
+    const raw = query.get('raw') === '1';
+    const post = raw && req.method === 'POST';
+    const cacheKey = !raw && !post ? req.url : null;
+    if (cacheKey) {
+      const hit = this.#cacheGet(cacheKey);
+      if (hit) {
+        res.writeHead(hit.status, {
+          ...RESPONSE_HEADERS,
+          'Content-Type': hit.type,
+          'Content-Length': hit.body.length,
+        });
+        return res.end(req.method === 'HEAD' ? undefined : hit.body);
+      }
+    }
     const ctx = await this.browser.context();
     const referer = tab?.page.url();
-    const raw = query.get('raw') === '1';
     // Flash posts forms (URLLoader / sendAndLoad); only raw mode forwards a body.
-    const post = raw && req.method === 'POST';
     const data = post ? await readBody(req) : undefined;
     const upstream = await fetchChecked(target, lan, async (url) => {
       return ctx.request.fetch(url.href, {
@@ -244,11 +296,11 @@ export class ResourceProxy {
         }
         const maxWidth = Number(query.get('w')) || 0;
         const shrink = maxWidth > 0 && meta.width > maxWidth;
-        // Re-encoding small images rarely pays off.
+        // Re-encoding small images rarely pays off; effort 1 is ~2x faster than 3.
         if (shrink || body.length > 8 * 1024) {
           const webp = await sharp(body, { animated: true, limitInputPixels: 80e6 })
             .resize(shrink ? { width: maxWidth, withoutEnlargement: true } : undefined)
-            .webp({ quality: WEBP_QUALITY, effort: 3 })
+            .webp({ quality: WEBP_QUALITY, effort: 1 })
             .toBuffer()
             .catch(() => null);
           if (webp && webp.length < body.length) {
@@ -259,7 +311,11 @@ export class ResourceProxy {
       }
     }
 
-    res.writeHead(upstream.status(), {
+    const status = upstream.status();
+    if (cacheKey && status === 200) {
+      this.#cacheSet(cacheKey, { body, type: outType, status, exp: Date.now() + PROXY_CACHE_TTL_MS });
+    }
+    res.writeHead(status, {
       ...RESPONSE_HEADERS,
       'Content-Type': outType,
       'Content-Length': body.length,
